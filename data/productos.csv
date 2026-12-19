@@ -1,0 +1,9 @@
+producto,categoria,costo_base,proveedor,vida_util_meses
+Laptop,Computacion,1200,TechCorp,36
+Telefono,Moviles,299,MobileX,24
+Tablet,Computacion,399,TabletPro,30
+Monitor,Perifericos,499,ScreenCo,60
+Audifonos,Audio,89,SoundMax,24
+Teclado,Perifericos,49,KeyTech,24
+Mouse,Perifericos,19,ClickCo,24
+Camara,Fotografia,599,VisionCam,18

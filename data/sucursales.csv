@@ -1,0 +1,14 @@
+﻿id_sucursal,sucursal,provincia,region,tipo,area_m2,participacion_meta,participacion_poblacion
+S01,Sucursal Santiago Centro,Santiago,Norte,Mega Tienda,1800,0.5,0.45
+S02,Sucursal Puerto Plata,Puerto Plata,Norte,Tienda,950,0.25,0.25
+S03,Sucursal San Francisco,Duarte,Norte,Tienda,900,0.25,0.3
+S04,Sucursal Barahona,Barahona,Sur,Tienda,1000,0.5,0.45
+S05,Sucursal San Juan,San Juan,Sur,Tienda,850,0.5,0.55
+S06,Sucursal Higüey,La Altagracia,Este,Mega Tienda,1500,0.45,0.4
+S07,Sucursal La Romana,La Romana,Este,Tienda,1000,0.3,0.3
+S08,Sucursal San Pedro,San Pedro de Macorís,Este,Tienda,900,0.25,0.3
+S09,Sucursal Dajabón,Dajabón,Oeste,Tienda,800,0.5,0.5
+S10,Sucursal Monte Cristi,Monte Cristi,Oeste,Express,600,0.5,0.5
+S11,Sucursal Distrito Nacional,Distrito Nacional,Centro,Mega Tienda,2500,0.4,0.3
+S12,Sucursal Santo Domingo Este,Santo Domingo,Centro,Mega Tienda,2200,0.4,0.5
+S13,Sucursal La Vega,La Vega,Centro,Tienda,1000,0.2,0.2

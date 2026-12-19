@@ -1,0 +1,35 @@
+table control_actualizacion
+	lineageTag: 2cb542d2-b6df-4727-b1f7-13a56ed81f33
+
+	column ultima_actualizacion
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 1ca34a38-7f49-4964-86da-27c48fe76834
+		summarizeBy: none
+		sourceColumn: ultima_actualizacion
+
+		annotation SummarizationSetBy = User
+
+	column fecha_max_datos
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 04ca4134-3e2a-4033-96e5-964528ae063d
+		summarizeBy: none
+		sourceColumn: fecha_max_datos
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition control_actualizacion = m
+		mode: import
+		source =
+				let
+				    Fuente = #table(
+				        type table [ultima_actualizacion = datetime, fecha_max_datos = date],
+				        {{DateTime.LocalNow(), List.Max(ventas[fecha])}})
+				in
+				    Fuente
+
+	annotation PBI_ResultType = Table
+

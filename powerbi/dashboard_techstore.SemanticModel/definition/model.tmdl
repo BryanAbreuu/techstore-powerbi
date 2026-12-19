@@ -1,0 +1,26 @@
+model Model
+	culture: es-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Ruta", "Cortes", "_Medidas", "ventas", "productos", "regiones", "sucursales", "calendario", "kpis_metas", "control_actualizacion"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Medidas
+ref table ventas
+ref table productos
+ref table regiones
+ref table sucursales
+ref table calendario
+ref table kpis_metas
+ref table control_actualizacion
+
+ref cultureInfo es-US
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "dashboard_techstore"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "77c60a92-4449-4c43-972e-193e9b2d0c09"
+  }
+}

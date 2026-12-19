@@ -1,0 +1,86 @@
+table sucursales
+	lineageTag: d669b2cf-d30d-4550-b650-91d6dd6faa04
+
+	column id_sucursal
+		dataType: string
+		lineageTag: eae2cc9f-a461-4f0e-a870-725872b2eb63
+		summarizeBy: none
+		sourceColumn: id_sucursal
+
+		annotation SummarizationSetBy = User
+
+	column sucursal
+		dataType: string
+		lineageTag: 1b8b26bc-e301-40a9-b883-7eead607469b
+		summarizeBy: none
+		sourceColumn: sucursal
+
+		annotation SummarizationSetBy = User
+
+	column provincia
+		dataType: string
+		lineageTag: 1e5b1153-10ed-41d7-8b7e-e5f5b5924fb4
+		summarizeBy: none
+		sourceColumn: provincia
+
+		annotation SummarizationSetBy = User
+
+	column region
+		dataType: string
+		lineageTag: 2c460e65-961a-4c9d-9b40-610022f3f83f
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = User
+
+	column tipo
+		dataType: string
+		lineageTag: ddae3f06-d8f0-4ad0-bba1-dd09d783b31b
+		summarizeBy: none
+		sourceColumn: tipo
+
+		annotation SummarizationSetBy = User
+
+	column area_m2
+		dataType: int64
+		formatString: #,0
+		lineageTag: 41eb53ff-669c-4bbd-b7c2-56b2cb7a8e65
+		summarizeBy: sum
+		sourceColumn: area_m2
+
+		annotation SummarizationSetBy = User
+
+	column participacion_meta
+		dataType: double
+		formatString: 0.00
+		lineageTag: 55250620-2c79-49ee-8f88-7219cf092365
+		summarizeBy: none
+		sourceColumn: participacion_meta
+
+		annotation SummarizationSetBy = User
+
+	column participacion_poblacion
+		dataType: double
+		formatString: 0.00
+		lineageTag: 38f099df-11dd-4f5f-9e09-d653811accab
+		summarizeBy: none
+		sourceColumn: participacion_poblacion
+
+		annotation SummarizationSetBy = User
+
+	partition sucursales = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Ruta & "sucursales.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {
+				        {"id_sucursal", type text}, {"sucursal", type text}, {"provincia", type text},
+				        {"region", type text}, {"tipo", type text}, {"area_m2", Int64.Type},
+				        {"participacion_meta", type number}, {"participacion_poblacion", type number}}, "en-US"),
+				    SinPrefijo = Table.TransformColumns(Tipos, {{"sucursal", each Text.Replace(_, "Sucursal ", ""), type text}})
+				in
+				    SinPrefijo
+
+	annotation PBI_ResultType = Table
+

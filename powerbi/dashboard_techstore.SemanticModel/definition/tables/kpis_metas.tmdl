@@ -1,0 +1,61 @@
+table kpis_metas
+	lineageTag: bf1f3696-052d-4569-bc97-04814702fc5e
+
+	column periodo
+		dataType: string
+		lineageTag: d66ed420-a95c-43d0-ba05-49b03ce5b5da
+		summarizeBy: none
+		sourceColumn: periodo
+
+		annotation SummarizationSetBy = User
+
+	column meta_ventas
+		dataType: double
+		formatString: \R\D\$#,0.00
+		lineageTag: c47ff0bf-c985-4f25-b009-bd5c2a378af8
+		summarizeBy: sum
+		sourceColumn: meta_ventas
+
+		annotation SummarizationSetBy = User
+
+	column meta_clientes
+		dataType: int64
+		formatString: #,0
+		lineageTag: 60ef6ab1-6119-425b-abef-de1d0c9f0933
+		summarizeBy: sum
+		sourceColumn: meta_clientes
+
+		annotation SummarizationSetBy = User
+
+	column meta_devol_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 49014e7b-3416-43f8-a305-f05c8c9a11a9
+		summarizeBy: none
+		sourceColumn: meta_devol_pct
+
+		annotation SummarizationSetBy = User
+
+	column meta_sat_prom
+		dataType: double
+		formatString: 0.0
+		lineageTag: f3452e5e-6ce0-4b6c-b4ba-806202412add
+		summarizeBy: none
+		sourceColumn: meta_sat_prom
+
+		annotation SummarizationSetBy = User
+
+	partition kpis_metas = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Ruta & "kpis_metas.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {
+				        {"periodo", type text}, {"meta_ventas", type number}, {"meta_clientes", Int64.Type},
+				        {"meta_devol_pct", type number}, {"meta_sat_prom", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

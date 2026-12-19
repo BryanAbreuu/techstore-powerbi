@@ -1,0 +1,226 @@
+table ventas
+	lineageTag: 1b2daaf6-9f6d-4228-8274-d4e5dc34a9b4
+
+	column id_venta
+		dataType: int64
+		formatString: 0
+		lineageTag: 367fbbd4-50a6-4309-994f-1e9b86b14824
+		summarizeBy: none
+		sourceColumn: id_venta
+
+		annotation SummarizationSetBy = User
+
+	column fecha
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 4b693b0e-31ac-4a45-9e2d-eef89c8b841e
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column producto
+		dataType: string
+		isHidden
+		lineageTag: 0ae7c246-946b-4112-a4e6-420639c68483
+		summarizeBy: none
+		sourceColumn: producto
+
+		annotation SummarizationSetBy = User
+
+	column region
+		dataType: string
+		isHidden
+		lineageTag: 61888b51-8b99-4d31-817f-ff4d8750e509
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = User
+
+	column vendedor
+		dataType: string
+		lineageTag: da075af8-1f8b-4702-b552-6d51fc32633c
+		summarizeBy: none
+		sourceColumn: vendedor
+
+		annotation SummarizationSetBy = User
+
+	column canal
+		dataType: string
+		lineageTag: 96efc968-e5d4-4654-88c3-16e41d554912
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = User
+
+	column cantidad
+		dataType: int64
+		formatString: #,0
+		lineageTag: 781d47e4-d616-4108-8b5f-2a60785fcd2d
+		summarizeBy: sum
+		sourceColumn: cantidad
+
+		annotation SummarizationSetBy = User
+
+	column precio_unit
+		dataType: double
+		formatString: \R\D\$#,0.00
+		lineageTag: cee575f0-71e9-4f82-9e54-81fa033b8104
+		summarizeBy: none
+		sourceColumn: precio_unit
+
+		annotation SummarizationSetBy = User
+
+	column monto_venta
+		dataType: double
+		formatString: \R\D\$#,0.00
+		lineageTag: bb9a9d20-8f67-4a8e-bcff-193215f786be
+		summarizeBy: sum
+		sourceColumn: monto_venta
+
+		annotation SummarizationSetBy = User
+
+	column devolucion
+		dataType: int64
+		formatString: 0
+		lineageTag: f7ff5a73-6252-4eb0-904c-88b4c2f984a7
+		summarizeBy: sum
+		sourceColumn: devolucion
+
+		annotation SummarizationSetBy = User
+
+	column satisfaccion
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a9f3969-ef26-42db-8ee1-2b68866c9231
+		summarizeBy: none
+		sourceColumn: satisfaccion
+
+		annotation SummarizationSetBy = User
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: aa4f8488-5bbe-4e43-90b5-da229492dc52
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 482ef7c1-12b4-4be1-9b0c-ed8a8f71375b
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 9ca7b7f0-cb28-4ece-9236-7a1219835139
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = User
+
+	column id_sucursal
+		dataType: string
+		isHidden
+		lineageTag: 460181da-3be3-4c94-9184-880e05912e5f
+		summarizeBy: none
+		sourceColumn: id_sucursal
+
+		annotation SummarizationSetBy = User
+
+	column periodo_ym
+		dataType: string
+		isHidden
+		lineageTag: 6a31f957-b479-4d5d-8226-334ffd09ed81
+		summarizeBy: none
+		sourceColumn: periodo_ym
+
+		annotation SummarizationSetBy = User
+
+	column 'Monto Bruto' = ventas[cantidad] * ventas[precio_unit]
+		dataType: double
+		formatString: \R\D\$#,0.00
+		lineageTag: 3604f5db-c628-4964-9dda-1672e039ce45
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = User
+
+	column 'Diferencia vs Bruto' = ventas[monto_venta] - ventas[Monto Bruto]
+		dataType: double
+		formatString: \R\D\$#,0.00
+		lineageTag: 9881ca4a-5cd6-40fa-ab10-4c90655be4be
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = User
+
+	column 'Z Monto' =
+			VAR Media = AVERAGE ( ventas[monto_venta] )
+			VAR Desv = STDEV.S ( ventas[monto_venta] )
+			RETURN
+			    DIVIDE ( ventas[monto_venta] - Media, Desv )
+		dataType: double
+		formatString: 0.00
+		lineageTag: 1b0765f5-7096-4248-8faa-c27bff5e1442
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Flag Anomalia' =
+			VAR Media = AVERAGE ( ventas[monto_venta] )
+			VAR Desv = STDEV.S ( ventas[monto_venta] )
+			RETURN
+			    IF ( ventas[monto_venta] > Media + 3 * Desv, 1, 0 )
+		dataType: int64
+		formatString: 0
+		lineageTag: bec8a36b-500c-4f4f-88b4-4efaeb3df5cb
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = User
+
+	column 'Estado Transaccion' =
+			SWITCH (
+			    TRUE (),
+			    ventas[Flag Anomalia] = 1, "Anómala (> 3σ)",
+			    ventas[monto_venta] = 200, "Revisar: monto mínimo 200",
+			    "Normal"
+			)
+		dataType: string
+		lineageTag: 5e800e1a-8c30-430c-91b5-4d100dd72b6d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition ventas = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Ruta & "ventas.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {
+				        {"id_venta", Int64.Type}, {"fecha", type date}, {"producto", type text},
+				        {"region", type text}, {"vendedor", type text}, {"canal", type text},
+				        {"cantidad", Int64.Type}, {"precio_unit", type number}, {"monto_venta", type number},
+				        {"devolucion", Int64.Type}, {"satisfaccion", Int64.Type},
+				        {"year", Int64.Type}, {"mes", Int64.Type}, {"trimestre", Int64.Type}}, "en-US"),
+				    TablaCortes = Table.Buffer(Cortes),
+				    ConSucursal = Table.AddColumn(Tipos, "id_sucursal", (fila) =>
+				        let
+				            u = Number.Mod(fila[id_venta], 100) / 100,
+				            candidatas = Table.SelectRows(TablaCortes, each [region] = fila[region] and u < [hasta])
+				        in
+				            candidatas{0}[id_sucursal], type text),
+				    ConPeriodo = Table.AddColumn(ConSucursal, "periodo_ym", each Date.ToText([fecha], [Format="yyyy-MM", Culture="en-US"]), type text)
+				in
+				    ConPeriodo
+
+	annotation PBI_ResultType = Table
+

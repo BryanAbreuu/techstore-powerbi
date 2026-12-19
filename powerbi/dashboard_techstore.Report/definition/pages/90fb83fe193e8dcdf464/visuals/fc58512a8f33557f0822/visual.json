@@ -1,0 +1,203 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "fc58512a8f33557f0822",
+  "position": {
+    "x": 16,
+    "y": 76,
+    "z": 5000,
+    "height": 100,
+    "width": 1248,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "multiRowCard",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Umbral Anomalia Superior"
+                }
+              },
+              "queryRef": "_Medidas.Umbral Anomalia Superior",
+              "nativeQueryRef": "Umbral Anomalia Superior",
+              "displayName": "Umbral superior 3σ (RD$)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Transacciones Anomalas"
+                }
+              },
+              "queryRef": "_Medidas.Transacciones Anomalas",
+              "nativeQueryRef": "Transacciones Anomalas",
+              "displayName": "Transacciones anómalas"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Porcentaje Anomalias"
+                }
+              },
+              "queryRef": "_Medidas.Porcentaje Anomalias",
+              "nativeQueryRef": "Porcentaje Anomalias",
+              "displayName": "% de transacciones"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Monto Total Anomalias"
+                }
+              },
+              "queryRef": "_Medidas.Monto Total Anomalias",
+              "nativeQueryRef": "Monto Total Anomalias",
+              "displayName": "Monto anomalías (RD$)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "% Monto Anomalo"
+                }
+              },
+              "queryRef": "_Medidas.% Monto Anomalo",
+              "nativeQueryRef": "% Monto Anomalo",
+              "displayName": "% del monto vendido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tasa de Devolucion"
+                }
+              },
+              "queryRef": "_Medidas.Tasa de Devolucion",
+              "nativeQueryRef": "Tasa de Devolucion",
+              "displayName": "Tasa de devolución"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Cajeros Atipicos"
+                }
+              },
+              "queryRef": "_Medidas.Cajeros Atipicos",
+              "nativeQueryRef": "Cajeros Atipicos",
+              "displayName": "Cajeros atípicos"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "dataLabels": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "15.0D"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F3A5F'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9.0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Indicadores de anomalías (media + 3σ por transacción)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Indicadores clave de anomalías'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

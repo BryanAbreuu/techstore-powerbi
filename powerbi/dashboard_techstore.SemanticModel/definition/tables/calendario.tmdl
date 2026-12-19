@@ -1,0 +1,128 @@
+table calendario
+	lineageTag: 20b37949-a92a-4f84-a9fc-d55727cf4f8e
+	dataCategory: Time
+
+	column fecha
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 636a868a-da62-4cbd-b164-6a23f446351d
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 700484cf-e848-4f8d-ba8c-1e2edd642007
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 98bafd37-ba64-4e24-8903-787994697ef4
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: f31a93d7-356b-4986-a7c6-7be2ad0b68b6
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = User
+
+	column semana
+		dataType: int64
+		formatString: 0
+		lineageTag: fde8b865-bf58-4f80-8b81-b9124219caf5
+		summarizeBy: none
+		sourceColumn: semana
+
+		annotation SummarizationSetBy = User
+
+	column dia_semana
+		dataType: string
+		lineageTag: a90a5e42-4dfe-4635-9976-1bc50a819670
+		summarizeBy: none
+		sourceColumn: dia_semana
+
+		annotation SummarizationSetBy = User
+
+	column es_fin_semana
+		dataType: boolean
+		lineageTag: ec233114-d9f7-4016-a14d-cc75642693b2
+		summarizeBy: none
+		sourceColumn: es_fin_semana
+
+		annotation SummarizationSetBy = User
+
+	column nombre_mes
+		dataType: string
+		lineageTag: 02a46289-a6da-45f7-8f4e-8505cb3d2717
+		summarizeBy: none
+		sourceColumn: nombre_mes
+
+		annotation SummarizationSetBy = User
+
+	column periodo_ym
+		dataType: string
+		lineageTag: 29566d41-3dcb-4be3-b60d-3af23e24e646
+		summarizeBy: none
+		sourceColumn: periodo_ym
+
+		annotation SummarizationSetBy = User
+
+	column 'Nombre Mes'
+		dataType: string
+		lineageTag: e7b38c49-f842-42ef-a58f-4db0cffdc623
+		summarizeBy: none
+		sourceColumn: Nombre Mes
+		sortByColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column 'Dia Semana'
+		dataType: string
+		lineageTag: d15f4acd-4a6a-4ee2-8fb6-74ea083d3410
+		summarizeBy: none
+		sourceColumn: Dia Semana
+
+		annotation SummarizationSetBy = User
+
+	column Ano-Mes
+		dataType: string
+		lineageTag: 60d25afa-e99d-41fc-8d31-d39166057788
+		summarizeBy: none
+		sourceColumn: Ano-Mes
+
+		annotation SummarizationSetBy = User
+
+	partition calendario = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Ruta & "calendario.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {
+				        {"fecha", type date}, {"year", Int64.Type}, {"mes", Int64.Type}, {"trimestre", Int64.Type},
+				        {"semana", Int64.Type}, {"dia_semana", type text}, {"es_fin_semana", type logical},
+				        {"nombre_mes", type text}}, "en-US"),
+				    Periodo = Table.AddColumn(Tipos, "periodo_ym", each Date.ToText([fecha], [Format="yyyy-MM", Culture="en-US"]), type text),
+				    NombreMes = Table.AddColumn(Periodo, "Nombre Mes", each Text.Proper(Date.MonthName([fecha], "es-DO")), type text),
+				    DiaSemana = Table.AddColumn(NombreMes, "Dia Semana", each Text.Proper(Date.DayOfWeekName([fecha], "es-DO")), type text),
+				    AnoMes = Table.AddColumn(DiaSemana, "Ano-Mes", each Text.From([year]) & "-" & Text.PadStart(Text.From([mes]), 2, "0"), type text)
+				in
+				    AnoMes
+
+	annotation PBI_ResultType = Table
+

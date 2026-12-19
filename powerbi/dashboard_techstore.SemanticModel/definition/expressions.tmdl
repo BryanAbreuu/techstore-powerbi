@@ -1,0 +1,24 @@
+expression Ruta = "C:\techstore-powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5628af09-fe45-4d2d-83ec-bd516a4fea97
+
+	annotation PBI_ResultType = Text
+
+expression Cortes =
+		let
+		    Fuente = sucursales,
+		    Agrupado = Table.Group(Fuente, {"region"}, {{"filas", each
+		        let
+		            t = Table.Sort(_, {{"id_sucursal", Order.Ascending}}),
+		            pesos = t[participacion_meta],
+		            hasta = List.Transform({1..List.Count(pesos)}, (n) => List.Sum(List.FirstN(pesos, n))),
+		            conHasta = Table.FromColumns(Table.ToColumns(t) & {hasta}, Table.ColumnNames(t) & {"hasta"})
+		        in
+		            conHasta}}),
+		    Combinado = Table.Combine(Agrupado[filas]),
+		    Final = Table.TransformColumnTypes(Table.SelectColumns(Combinado, {"id_sucursal", "region", "hasta"}), {{"hasta", type number}})
+		in
+		    Final
+	lineageTag: 8de2607d-26fb-4ed5-9a6b-f7d53763a760
+
+	annotation PBI_ResultType = Table
+

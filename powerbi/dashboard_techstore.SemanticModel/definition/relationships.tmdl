@@ -1,0 +1,16 @@
+relationship 0257a5fb-9a59-4125-9a0f-b7237b92d28c
+	fromColumn: ventas.producto
+	toColumn: productos.producto
+
+relationship 0abccc08-1dff-45f6-af4e-f3ba17c24aff
+	fromColumn: ventas.region
+	toColumn: regiones.region
+
+relationship 19a99001-fc0c-4fdc-83f1-be89649ac329
+	fromColumn: ventas.id_sucursal
+	toColumn: sucursales.id_sucursal
+
+relationship 11fbc55f-08c7-44c4-908c-4700d3cfcdbc
+	fromColumn: ventas.fecha
+	toColumn: calendario.fecha
+

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "dc891d741ac897610e01",
+  "position": {
+    "x": 640,
+    "y": 492,
+    "z": 12000,
+    "height": 30,
+    "width": 620,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Color por categoría:  ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#52606D"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#7D8A99"
+                    }
+                  },
+                  {
+                    "value": "Computación   ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#33415C"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#2F3B4C"
+                    }
+                  },
+                  {
+                    "value": "Móviles   ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#33415C"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1A9E9E"
+                    }
+                  },
+                  {
+                    "value": "Periféricos   ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#33415C"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#8E44AD"
+                    }
+                  },
+                  {
+                    "value": "Audio   ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#33415C"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#7B5544"
+                    }
+                  },
+                  {
+                    "value": "Fotografía   ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#33415C"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

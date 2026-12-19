@@ -1,0 +1,68 @@
+table regiones
+	lineageTag: 3424f13c-4a8d-4b90-9aad-f3eace259e56
+
+	column region
+		dataType: string
+		lineageTag: 26133a29-c516-408f-aa07-13149b23798e
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = User
+
+	column pais
+		dataType: string
+		lineageTag: 1f26b42e-f7a6-4835-b907-960a86e95716
+		summarizeBy: none
+		sourceColumn: pais
+
+		annotation SummarizationSetBy = User
+
+	column zona
+		dataType: string
+		lineageTag: 12b5ce1b-cd56-4cf4-b842-df6403c86430
+		summarizeBy: none
+		sourceColumn: zona
+
+		annotation SummarizationSetBy = User
+
+	column poblacion
+		dataType: int64
+		formatString: #,0
+		lineageTag: a8091f47-9eb6-4696-865a-3bc0cf95eab3
+		summarizeBy: sum
+		sourceColumn: poblacion
+
+		annotation SummarizationSetBy = User
+
+	column meta_anual
+		dataType: double
+		formatString: \R\D\$#,0.00
+		lineageTag: e3d1e5cf-22e7-4b0e-aa39-2a25908f90ca
+		summarizeBy: sum
+		sourceColumn: meta_anual
+
+		annotation SummarizationSetBy = User
+
+	column 'Region Completa'
+		dataType: string
+		lineageTag: 04fefc0c-f902-4310-b14c-ca4503ad8a9e
+		summarizeBy: none
+		sourceColumn: Region Completa
+
+		annotation SummarizationSetBy = User
+
+	partition regiones = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Ruta & "regiones.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {
+				        {"region", type text}, {"pais", type text}, {"zona", type text},
+				        {"poblacion", Int64.Type}, {"meta_anual", type number}}, "en-US"),
+				    RegionCompleta = Table.AddColumn(Tipos, "Region Completa", each [region] & " - " & [zona], type text)
+				in
+				    RegionCompleta
+
+	annotation PBI_ResultType = Table
+

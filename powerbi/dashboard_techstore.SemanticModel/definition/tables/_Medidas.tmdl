@@ -1,0 +1,571 @@
+table _Medidas
+	lineageTag: 2a2c3daa-0ead-49a1-b626-e39b02e48cef
+
+	measure 'Total Ventas' = SUM ( ventas[monto_venta] )
+		formatString: \R\D\$#,0.00
+		displayFolder: Comercial
+		lineageTag: b7e5bf5a-2953-4118-88f2-c2fb64909a0b
+
+	measure 'Cantidad Transacciones' = COUNTROWS ( ventas )
+		formatString: #,0
+		displayFolder: Comercial
+		lineageTag: 837e80f7-5881-4f2e-ac07-8b78e1640414
+
+	measure 'Numero Facturas' = DISTINCTCOUNT ( ventas[id_venta] )
+		formatString: #,0
+		displayFolder: Comercial
+		lineageTag: a3a86796-4757-4d63-bff2-0321026a3648
+
+	measure 'Ticket Promedio' = DIVIDE ( [Total Ventas], [Cantidad Transacciones], 0 )
+		formatString: \R\D\$#,0.00
+		displayFolder: Comercial
+		lineageTag: 2a655190-172b-4d51-977b-e10da13e8011
+
+	measure 'Unidades Vendidas' = SUM ( ventas[cantidad] )
+		formatString: #,0
+		displayFolder: Comercial
+		lineageTag: 51ca63b4-32da-4d4a-b2d3-f94570c073f1
+
+	measure 'Costo Total' =
+			SUMX (
+			    ventas,
+			    ventas[cantidad] * RELATED ( productos[costo_base] )
+			)
+		formatString: \R\D\$#,0.00
+		displayFolder: Comercial
+		lineageTag: e27160d5-0e24-402d-8958-17ff3d821c38
+
+	measure 'Margen Total' = [Total Ventas] - [Costo Total]
+		formatString: \R\D\$#,0.00
+		displayFolder: Comercial
+		lineageTag: aef41a87-73fe-4866-b375-e21941806618
+
+	measure 'Margen %' = DIVIDE ( [Margen Total], [Total Ventas] )
+		formatString: 0.0%
+		displayFolder: Comercial
+		lineageTag: 90ba85cb-16e5-467c-b828-fe1535eecd72
+
+	measure 'Transacciones con Devolucion' = CALCULATE ( [Cantidad Transacciones], ventas[devolucion] = 1 )
+		formatString: #,0
+		displayFolder: Comercial
+		lineageTag: 4e684e6f-9286-4edd-b60d-d947f0cfb084
+
+	measure 'Tasa de Devolucion' = DIVIDE ( [Transacciones con Devolucion], [Cantidad Transacciones] )
+		formatString: 0.0%
+		displayFolder: Comercial
+		lineageTag: bc547b5d-c985-46ee-b0fc-352f0fc7227a
+
+	measure 'Satisfaccion Promedio' = AVERAGE ( ventas[satisfaccion] )
+		formatString: 0.00
+		displayFolder: Comercial
+		lineageTag: a63d2c3c-45dc-4760-b735-d6f3412d3a7a
+
+	measure 'Total Ventas Top 5' =
+			IF (
+			    HASONEVALUE ( productos[producto] ),
+			    IF (
+			        RANKX ( ALLSELECTED ( productos[producto] ), [Total Ventas], , DESC, DENSE ) <= 5,
+			        [Total Ventas]
+			    )
+			)
+		formatString: \R\D\$#,0.00
+		displayFolder: Comercial
+		lineageTag: 074505ec-cac9-4931-8858-2f8c3670fde8
+
+	measure 'Ventas Mes Anterior' = CALCULATE ( [Total Ventas], DATEADD ( calendario[fecha], -1, MONTH ) )
+		formatString: \R\D\$#,0.00
+		displayFolder: Tiempo
+		lineageTag: 654eebae-ac39-4025-bd52-beadb1aed3f1
+
+	measure 'Variacion vs Mes Anterior' = DIVIDE ( [Total Ventas] - [Ventas Mes Anterior], [Ventas Mes Anterior] )
+		formatString: 0.0%
+		displayFolder: Tiempo
+		lineageTag: 661e2648-29a1-4ab2-b49e-44e39ed58caf
+
+	measure 'Etiqueta Variacion' =
+			VAR v = [Variacion vs Mes Anterior]
+			RETURN
+			    IF (
+			        ISBLANK ( v ),
+			        "Sin mes anterior",
+			        IF ( v >= 0, "▲ ", "▼ " ) & FORMAT ( v, "0.0%" ) & " vs mes anterior"
+			    )
+		displayFolder: Tiempo
+		lineageTag: cbab9bfc-013e-4314-9f7e-9d5f6770fed8
+
+	measure 'Color Variacion' = IF ( [Variacion vs Mes Anterior] >= 0, "#2E7D32", "#C62828" )
+		displayFolder: Tiempo
+		lineageTag: 4cd338e7-168d-4c2d-8974-64c1f531f2a3
+
+	measure 'Variacion Ultimo Mes' =
+			VAR UltimaFecha = CALCULATE ( MAX ( ventas[fecha] ) )
+			VAR InicioMes = EOMONTH ( UltimaFecha, -1 ) + 1
+			VAR FinMes = EOMONTH ( UltimaFecha, 0 )
+			VAR InicioAnterior = EOMONTH ( UltimaFecha, -2 ) + 1
+			VAR Actual = CALCULATE ( [Total Ventas], DATESBETWEEN ( calendario[fecha], InicioMes, FinMes ) )
+			VAR Anterior = CALCULATE ( [Total Ventas], DATESBETWEEN ( calendario[fecha], InicioAnterior, InicioMes - 1 ) )
+			RETURN
+			    IF ( NOT ISBLANK ( UltimaFecha ), DIVIDE ( Actual - Anterior, Anterior ) )
+		formatString: 0.0%
+		displayFolder: Tiempo
+		lineageTag: 9ab75567-ae16-46ef-ad1a-3b6544fba5ab
+
+	measure 'Titulo Total Ventas' =
+			VAR UltimaFecha = CALCULATE ( MAX ( ventas[fecha] ) )
+			VAR v = [Variacion Ultimo Mes]
+			RETURN
+			    "Total Ventas (RD$) · "
+			        & IF (
+			            ISBLANK ( v ),
+			            "sin mes anterior",
+			            IF ( v >= 0, "▲ ", "▼ " ) & FORMAT ( v, "0.0%" ) & " "
+			                & FORMAT ( UltimaFecha, "mmm yyyy" ) & " vs mes anterior"
+			        )
+		displayFolder: Tiempo
+		lineageTag: e5203475-d5e6-4208-ab66-2af05fc6ff2a
+
+	measure 'Color Variacion Ultimo Mes' = IF ( [Variacion Ultimo Mes] >= 0, "#2E7D32", "#C62828" )
+		displayFolder: Tiempo
+		lineageTag: 3cc5b424-ed29-4ab5-9f8c-29940f904d15
+
+	measure 'Meta Empresa' =
+			SUMX (
+			    VALUES ( calendario[periodo_ym] ),
+			    LOOKUPVALUE (
+			        kpis_metas[meta_ventas],
+			        kpis_metas[periodo], calendario[periodo_ym]
+			    )
+			)
+		formatString: \R\D\$#,0.00
+		displayFolder: Metas
+		lineageTag: 5672dbaa-24a7-44cf-9aa7-4ecf10531b20
+
+	measure 'Peso Meta' =
+			VAR SucursalesVisibles =
+			    CALCULATETABLE (
+			        sucursales,
+			        TREATAS ( VALUES ( regiones[region] ), sucursales[region] )
+			    )
+			VAR MetaAnualTotal = SUMX ( ALL ( regiones ), regiones[meta_anual] )
+			RETURN
+			    DIVIDE (
+			        SUMX (
+			            SucursalesVisibles,
+			            sucursales[participacion_meta]
+			                * LOOKUPVALUE ( regiones[meta_anual], regiones[region], sucursales[region] )
+			        ),
+			        MetaAnualTotal
+			    )
+		formatString: 0.0%
+		displayFolder: Metas
+		lineageTag: 53541d24-5b54-4232-9c0d-ad8d30579e74
+
+	measure 'Meta Ventas' = [Meta Empresa] * [Peso Meta]
+		formatString: \R\D\$#,0.00
+		displayFolder: Metas
+		lineageTag: cd1092cf-07a1-4e0c-8300-b0827bcff838
+
+	measure 'Meta Ventas Grafico' =
+			VAR UltimoDato = CALCULATE ( MAX ( ventas[fecha] ), ALL ( ventas ) )
+			RETURN
+			    IF ( MIN ( calendario[fecha] ) <= UltimoDato, [Meta Ventas] )
+		formatString: \R\D\$#,0.00
+		displayFolder: Metas
+		lineageTag: 5a9f5c5a-dff1-442c-bb28-54597f1f5f2d
+
+	measure 'Cumplimiento de Meta' = DIVIDE ( [Total Ventas], [Meta Ventas] )
+		formatString: 0.0%
+		displayFolder: Metas
+		lineageTag: c5bf4d89-6aab-4556-b102-1745b0e5dd8f
+
+	measure 'Brecha contra Meta' = [Total Ventas] - [Meta Ventas]
+		formatString: \R\D\$#,0.00
+		displayFolder: Metas
+		lineageTag: 5867875b-82a6-48a2-8d65-507dbd08fb1e
+
+	measure 'Area m2' =
+			VAR SucursalesVisibles =
+			    CALCULATETABLE (
+			        sucursales,
+			        TREATAS ( VALUES ( regiones[region] ), sucursales[region] )
+			    )
+			RETURN
+			    SUMX ( SucursalesVisibles, sucursales[area_m2] )
+		formatString: #,0
+		displayFolder: Geografico
+		lineageTag: 638d7ecc-f5e0-45e6-9182-5320d1e8a6df
+
+	measure 'Ventas por m2' = DIVIDE ( [Total Ventas], [Area m2] )
+		formatString: \R\D\$#,0.00
+		displayFolder: Geografico
+		lineageTag: 21be22d8-49e1-4296-9d0b-622a67427e18
+
+	measure Poblacion =
+			VAR SucursalesVisibles =
+			    CALCULATETABLE (
+			        sucursales,
+			        TREATAS ( VALUES ( regiones[region] ), sucursales[region] )
+			    )
+			RETURN
+			    SUMX (
+			        SucursalesVisibles,
+			        sucursales[participacion_poblacion]
+			            * LOOKUPVALUE ( regiones[poblacion], regiones[region], sucursales[region] )
+			    )
+		formatString: #,0
+		displayFolder: Geografico
+		lineageTag: 37845cb2-02cd-4fee-bbac-4d37f7c98178
+
+	measure 'Ventas por Mil Habitantes' = DIVIDE ( [Total Ventas], [Poblacion] / 1000 )
+		formatString: \R\D\$#,0.00
+		displayFolder: Geografico
+		lineageTag: cf003f82-b3fe-4af4-a8ef-8faa1915c7cf
+
+	measure 'Ranking Provincias' =
+			IF (
+			    HASONEVALUE ( sucursales[provincia] ),
+			    RANKX ( ALL ( sucursales[provincia] ), [Total Ventas], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: Geografico
+		lineageTag: c362665a-76c8-4a8a-99bf-fcf7125ec508
+
+	measure 'Cajeros Activos' = DISTINCTCOUNT ( ventas[vendedor] )
+		formatString: #,0
+		displayFolder: Cajeros
+		lineageTag: 99bc5cc2-42ed-4e33-92f1-175bed9237b8
+
+	measure 'Ventas por Cajero' = DIVIDE ( [Total Ventas], [Cajeros Activos] )
+		formatString: \R\D\$#,0.00
+		displayFolder: Cajeros
+		lineageTag: 9b955614-78b1-4ad9-aa8c-380dfd858f9e
+
+	measure 'Transacciones por Cajero' = DIVIDE ( [Cantidad Transacciones], [Cajeros Activos] )
+		formatString: 0.0
+		displayFolder: Cajeros
+		lineageTag: c725c32c-4dae-48f2-8694-75014ecac527
+
+	measure 'Productividad por Cajero' =
+			IF (
+			    HASONEVALUE ( ventas[vendedor] ),
+			    VAR VentasCajero = [Total Ventas]
+			    VAR PromedioCajeros = AVERAGEX ( ALL ( ventas[vendedor] ), [Total Ventas] )
+			    RETURN DIVIDE ( VentasCajero, PromedioCajeros )
+			)
+		formatString: 0.00
+		displayFolder: Cajeros
+		lineageTag: 46bcae34-1169-43bc-b813-30886eabae67
+
+	measure 'Umbral Anomalia Superior' =
+			VAR Media = AVERAGEX ( ALL ( ventas ), ventas[monto_venta] )
+			VAR Desviacion = STDEVX.S ( ALL ( ventas ), ventas[monto_venta] )
+			RETURN
+			    Media + 3 * Desviacion
+		formatString: \R\D\$#,0.00
+		displayFolder: Control
+		lineageTag: eb600f76-2d23-40af-a36c-f26a786d8b70
+
+	measure 'Ultima Actualizacion' = MAX ( control_actualizacion[ultima_actualizacion] )
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: Control
+		lineageTag: 6b65c70c-506c-4882-8543-4aebe8b876a4
+
+	measure 'Dias Desde Ultimo Dato' = DATEDIFF ( MAX ( control_actualizacion[fecha_max_datos] ), TODAY (), DAY )
+		formatString: #,0
+		displayFolder: Control
+		lineageTag: 0a9f645d-24fb-4d48-9320-3ad1b274cd4e
+
+	measure 'Transacciones Anomalas' = CALCULATE ( [Cantidad Transacciones], ventas[Flag Anomalia] = 1 )
+		formatString: #,0
+		displayFolder: Anomalias
+		lineageTag: 968c1f18-e3f1-47d0-8507-0fe3b56f1241
+
+	measure 'Monto Total Anomalias' = CALCULATE ( [Total Ventas], ventas[Flag Anomalia] = 1 )
+		formatString: \R\D\$#,0.00
+		displayFolder: Anomalias
+		lineageTag: 5ff94a3a-3e60-45d7-8679-aefe96704965
+
+	measure 'Porcentaje Anomalias' = DIVIDE ( [Transacciones Anomalas], [Cantidad Transacciones] )
+		formatString: 0.0%
+		displayFolder: Anomalias
+		lineageTag: c968d370-4904-4e67-bf09-68f3bf8e8900
+
+	measure '% Monto Anomalo' = DIVIDE ( [Monto Total Anomalias], [Total Ventas] )
+		formatString: 0.0%
+		displayFolder: Anomalias
+		lineageTag: 0468cae2-1f43-40d2-bff8-dfba0e071056
+
+	measure 'Ventas sin Anomalias' = [Total Ventas] - [Monto Total Anomalias]
+		formatString: \R\D\$#,0.00
+		displayFolder: Anomalias
+		lineageTag: eaff23d4-9596-4fc5-a2ea-fc2dbd25dce2
+
+	measure 'Transacciones a Revisar' = CALCULATE ( [Cantidad Transacciones], ventas[Estado Transaccion] <> "Normal" )
+		formatString: #,0
+		displayFolder: Anomalias
+		lineageTag: e0eb920d-5887-43e0-8c2d-7992a1b73840
+
+	measure 'Umbral Z Grupos' = 2
+		formatString: 0
+		displayFolder: Anomalias
+		lineageTag: 045c2407-fc82-4cd4-b024-4e5243ac0947
+
+	measure 'Z Ventas Sucursal' =
+			IF (
+			    HASONEVALUE ( sucursales[id_sucursal] ),
+			    VAR Actual = [Total Ventas]
+			    VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( sucursales ), "@v", [Total Ventas] )
+			    VAR Media = AVERAGEX ( Tabla, [@v] )
+			    VAR Desv = STDEVX.S ( Tabla, [@v] )
+			    RETURN DIVIDE ( Actual - Media, Desv )
+			)
+		formatString: 0.00
+		displayFolder: Anomalias
+		lineageTag: 71109d8f-d55a-4df6-b552-849dd54d1ac2
+
+	measure 'Z Ticket Sucursal' =
+			IF (
+			    HASONEVALUE ( sucursales[id_sucursal] ),
+			    VAR Actual = [Ticket Promedio]
+			    VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( sucursales ), "@v", [Ticket Promedio] )
+			    VAR Media = AVERAGEX ( Tabla, [@v] )
+			    VAR Desv = STDEVX.S ( Tabla, [@v] )
+			    RETURN DIVIDE ( Actual - Media, Desv )
+			)
+		formatString: 0.00
+		displayFolder: Anomalias
+		lineageTag: 60bb688a-cb9b-4bd2-ac5e-dca64c1dce13
+
+	measure 'Sucursal Atipica' =
+			IF (
+			    HASONEVALUE ( sucursales[id_sucursal] ),
+			    IF (
+			        MAX ( ABS ( [Z Ventas Sucursal] ), ABS ( [Z Ticket Sucursal] ) ) >= [Umbral Z Grupos],
+			        "Atípica",
+			        "Normal"
+			    )
+			)
+		displayFolder: Anomalias
+		lineageTag: e1bc7396-1aab-472d-ba82-7c4b5e1ae9d2
+
+	measure 'Sucursales Atipicas' =
+			COUNTROWS (
+			    FILTER ( VALUES ( sucursales[id_sucursal] ), [Sucursal Atipica] = "Atípica" )
+			) + 0
+		formatString: #,0
+		displayFolder: Anomalias
+		lineageTag: 04da42d5-18fe-4646-abd9-f504a22f0de9
+
+	measure 'Z Devolucion Sucursal' =
+			IF (
+			    HASONEVALUE ( sucursales[id_sucursal] ),
+			    VAR Actual = [Tasa de Devolucion]
+			    VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( sucursales ), "@v", [Tasa de Devolucion] )
+			    VAR Media = AVERAGEX ( Tabla, [@v] )
+			    VAR Desv = STDEVX.S ( Tabla, [@v] )
+			    RETURN DIVIDE ( Actual - Media, Desv )
+			)
+		formatString: 0.00
+		displayFolder: Anomalias
+		lineageTag: 6499f621-21ed-4fac-9530-e7239c0bc10c
+
+	measure 'Devolucion Atipica' =
+			IF (
+			    HASONEVALUE ( sucursales[id_sucursal] ),
+			    IF ( [Z Devolucion Sucursal] >= [Umbral Z Grupos], "Atípica", "Normal" )
+			)
+		displayFolder: Anomalias
+		lineageTag: c1e2ba60-d765-41f2-8578-7c5b4b93fe9b
+
+	measure 'Sucursales Devolucion Atipica' =
+			COUNTROWS (
+			    FILTER ( VALUES ( sucursales[id_sucursal] ), [Devolucion Atipica] = "Atípica" )
+			) + 0
+		formatString: #,0
+		displayFolder: Anomalias
+		lineageTag: b302ee6f-576c-4319-9ef1-54189f0cf3df
+
+	measure 'Z Ventas Cajero' =
+			IF (
+			    HASONEVALUE ( ventas[vendedor] ),
+			    VAR Actual = [Total Ventas]
+			    VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( ventas[vendedor] ), "@v", [Total Ventas] )
+			    VAR Media = AVERAGEX ( Tabla, [@v] )
+			    VAR Desv = STDEVX.S ( Tabla, [@v] )
+			    RETURN DIVIDE ( Actual - Media, Desv )
+			)
+		formatString: 0.00
+		displayFolder: Anomalias
+		lineageTag: d4210596-180d-46d5-9808-03eed5775ae3
+
+	measure 'Z Ticket Cajero' =
+			IF (
+			    HASONEVALUE ( ventas[vendedor] ),
+			    VAR Actual = [Ticket Promedio]
+			    VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( ventas[vendedor] ), "@v", [Ticket Promedio] )
+			    VAR Media = AVERAGEX ( Tabla, [@v] )
+			    VAR Desv = STDEVX.S ( Tabla, [@v] )
+			    RETURN DIVIDE ( Actual - Media, Desv )
+			)
+		formatString: 0.00
+		displayFolder: Anomalias
+		lineageTag: d3ec58fc-fbb5-4eca-a2d2-23b09e593097
+
+	measure 'Cajero Atipico' =
+			IF (
+			    HASONEVALUE ( ventas[vendedor] ),
+			    IF (
+			        MAX ( ABS ( [Z Ventas Cajero] ), ABS ( [Z Ticket Cajero] ) ) >= [Umbral Z Grupos],
+			        "Atípico",
+			        "Normal"
+			    )
+			)
+		displayFolder: Anomalias
+		lineageTag: 9010ac68-a0a6-420c-90d8-7b5755cb3308
+
+	measure 'Cajeros Atipicos' =
+			COUNTROWS (
+			    FILTER ( VALUES ( ventas[vendedor] ), [Cajero Atipico] = "Atípico" )
+			) + 0
+		formatString: 0
+		displayFolder: Anomalias
+		lineageTag: bab96abf-18d4-4507-ac02-d62491f64c85
+
+	measure 'Nivel Cajero' =
+			IF (
+			    HASONEVALUE ( ventas[vendedor] ),
+			    SWITCH (
+			        TRUE (),
+			        [Productividad por Cajero] >= 1.25, "Por encima (≥ +25 %)",
+			        [Productividad por Cajero] <= 0.75, "Por debajo (≤ −25 %)",
+			        "En rango"
+			    )
+			)
+		displayFolder: Anomalias
+		lineageTag: a36e655b-001c-431f-9031-adfdb1df402b
+
+	measure 'Cajeros Fuera de Rango' =
+			COUNTROWS (
+			    FILTER ( VALUES ( ventas[vendedor] ), [Nivel Cajero] <> "En rango" )
+			) + 0
+		formatString: #,0
+		displayFolder: Anomalias
+		lineageTag: f6c2d86a-5c87-4016-a5e9-aca9254ec429
+
+	measure 'Color Cumplimiento' =
+			VAR c = [Cumplimiento de Meta]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( c ), "#52606D", c < 0.5, "#C62828", c < 0.8, "#B8860B", "#2E7D32" )
+		displayFolder: Formato
+		lineageTag: c742a061-8f2e-4461-a8c5-b388450a417c
+
+	measure 'Color Dias' = IF ( [Dias Desde Ultimo Dato] > 30, "#C62828", "#2E7D32" )
+		displayFolder: Formato
+		lineageTag: cd332ea0-17bf-46fc-94e0-2c2582e4fa7f
+
+	measure 'Color Devolucion' = IF ( [Tasa de Devolucion] > 0.10, "#C62828", "#2E7D32" )
+		displayFolder: Formato
+		lineageTag: 969189b4-c934-41a6-a481-1ec1c094aa42
+
+	measure 'Color Satisfaccion' =
+			VAR s = [Satisfaccion Promedio]
+			RETURN
+			    SWITCH ( TRUE (), s < 3, "#C62828", s <= 3.5, "#B8860B", "#2E7D32" )
+		displayFolder: Formato
+		lineageTag: e940aa3d-51f9-48c6-beb9-5bc8389c4474
+
+	measure 'Fondo Productividad' =
+			VAR p = [Productividad por Cajero]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( p ), "#FFFFFF", p >= 1.25, "#C8E6C9", p <= 0.75, "#FFCDD2", "#FFFFFF" )
+		displayFolder: Formato
+		lineageTag: 43c205a5-a473-48ff-882b-c60633be304c
+
+	measure 'Fondo Devolucion' = IF ( [Tasa de Devolucion] > 0.10, "#FFCDD2", "#FFFFFF" )
+		displayFolder: Formato
+		lineageTag: 9b4d94ef-d971-49f5-8702-49089254fe04
+
+	measure 'Color Barra Devolucion' = IF ( [Z Devolucion Sucursal] >= [Umbral Z Grupos], "#C62828", "#4A90D9" )
+		displayFolder: Formato
+		lineageTag: 330103b4-1358-413b-b842-b96fdfe6a4fc
+
+	measure 'Color Estado' =
+			SWITCH (
+			    SELECTEDVALUE ( ventas[Estado Transaccion] ),
+			    "Anómala (> 3σ)", "#F28A1E",
+			    "Revisar: monto mínimo 200", "#52606D",
+			    "#4A90D9"
+			)
+		displayFolder: Formato
+		lineageTag: 4e56e911-565a-428d-970e-f11c2e23f4de
+
+	measure 'Fondo Monto Revision' = IF ( MAX ( ventas[Flag Anomalia] ) = 1, "#FDDCB5", "#ECEFF3" )
+		displayFolder: Formato
+		lineageTag: 4d9b7219-94c2-4fc9-aa30-5ff5254b984e
+
+	measure 'Color Producto' =
+			SWITCH (
+			    SELECTEDVALUE ( productos[producto] ),
+			    "Laptop", "#7D8A99",
+			    "Tablet", "#AEB8C4",
+			    "Telefono", "#2F3B4C",
+			    "Monitor", "#0F6E78",
+			    "Teclado", "#1A9E9E",
+			    "Mouse", "#6CCFD0",
+			    "Audifonos", "#8E44AD",
+			    "Camara", "#7B5544",
+			    "#4A90D9"
+			)
+		displayFolder: Formato
+		lineageTag: e7cf4b5b-eb6f-48ca-b0f5-d15e64aeac0e
+
+	measure 'Titulo Margen' = "Margen bruto (%) · " & FORMAT ( [Margen Total] / 1000000, "0.00" ) & " M RD$"
+		displayFolder: Formato
+		lineageTag: 6fd88a78-d34b-4027-856e-a5d1dbaf8fba
+
+	measure 'Titulo Medidor' =
+			"¿Qué tan cerca estamos de la meta? Brecha: "
+			    & FORMAT ( [Brecha contra Meta] / 1000000, "0.0" ) & " M RD$"
+		displayFolder: Formato
+		lineageTag: cee0cee5-ee58-4c7e-9e39-19f55c344803
+
+	measure 'Fondo Z Ventas Cajero' =
+			VAR z = ABS ( [Z Ventas Cajero] )
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( z ), "#FFFFFF", z >= 2, "#EF9A9A", z >= 1, "#FDE2E2", "#FFFFFF" )
+		displayFolder: Formato
+		lineageTag: 061dc62c-caf7-4aeb-94b8-47d808f746ca
+
+	measure 'Fondo Z Ticket Cajero' =
+			VAR z = ABS ( [Z Ticket Cajero] )
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( z ), "#FFFFFF", z >= 2, "#EF9A9A", z >= 1, "#FDE2E2", "#FFFFFF" )
+		displayFolder: Formato
+		lineageTag: d71cedd1-0cb5-413b-b7a2-b1054c83d636
+
+	measure 'Titulo Ranking Devolucion' =
+			"¿Qué sucursales devuelven más? (% de transacciones; promedio "
+			    & FORMAT ( CALCULATE ( [Tasa de Devolucion], ALLSELECTED ( sucursales ) ), "0.0%" )
+			    & "; rojo = z ≥ 2)"
+		displayFolder: Formato
+		lineageTag: 3ccad7f3-2cb8-46b0-9ec4-355b9f823f0a
+
+	column Columna1
+		dataType: string
+		isHidden
+		lineageTag: fe4a71ad-9c49-4618-aa12-13fef5631716
+		summarizeBy: none
+		sourceColumn: Columna1
+
+		annotation SummarizationSetBy = User
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fuente = #table(type table [Columna1 = text], {})
+				in
+				    Fuente
+
+	annotation PBI_ResultType = Table
+

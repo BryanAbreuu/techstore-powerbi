@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "90fb83fe193e8dcdf464",
+  "displayName": "Vista Anomalías",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

@@ -1,0 +1,59 @@
+table productos
+	lineageTag: 63603669-92e7-423c-aacc-4ef975a6dd34
+
+	column producto
+		dataType: string
+		lineageTag: 3e5addff-e910-40cd-b24a-ca2cf852cba0
+		summarizeBy: none
+		sourceColumn: producto
+
+		annotation SummarizationSetBy = User
+
+	column categoria
+		dataType: string
+		lineageTag: 29f3a82a-ef23-4e19-ae4a-9b970a1b4195
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = User
+
+	column costo_base
+		dataType: double
+		formatString: \R\D\$#,0.00
+		lineageTag: d56f78ec-dbe9-4f08-891f-08f93df5f4dd
+		summarizeBy: none
+		sourceColumn: costo_base
+
+		annotation SummarizationSetBy = User
+
+	column proveedor
+		dataType: string
+		lineageTag: 588a3822-08eb-4f13-bf38-64f3838546a4
+		summarizeBy: none
+		sourceColumn: proveedor
+
+		annotation SummarizationSetBy = User
+
+	column vida_util_meses
+		dataType: int64
+		formatString: #,0
+		lineageTag: 1dc3662b-7d00-4abb-aa31-2a2e3ac818e9
+		summarizeBy: none
+		sourceColumn: vida_util_meses
+
+		annotation SummarizationSetBy = User
+
+	partition productos = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Ruta & "productos.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {
+				        {"producto", type text}, {"categoria", type text}, {"costo_base", type number},
+				        {"proveedor", type text}, {"vida_util_meses", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+
